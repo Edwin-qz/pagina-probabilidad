@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probabilidad y Estadística - App Completa</title>
+    <style>
+        /* DISEÑO GENERAL */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --white: #ffffff;
+            --bg-body: #f4f7f6;
+            --bg-container: #ffffff;
+            --text-main: #2c3e50;
+            --border-color: #ddd;
+        }
+
+        body.dark-mode {
+            --primary: #1a252f;
+            --secondary: #2c3e50;
+            --accent: #3498db;
+            --light: #2c3e50;
+            --dark: #ecf0f1;
+            --white: #1a252f;
+            --bg-body: #121212;
+            --bg-container: #1e1e1e;
+            --text-main: #e0e0e0;
+            --border-color: #444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* NAVEGACIÓN */
+        nav {
+            background-color: var(--secondary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: #ffffff;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        nav button:hover, nav button.active {
+            background-color: var(--accent);
+        }
+
+        #theme-toggle {
+            background-color: #f39c12;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* CONTENEDORES */
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background: var(--bg-container);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: background-color 0.3s;
+        }
+
+        section {
+            display: none;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        h2 {
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-container);
+            color: var(--text-main);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .btn-group {
+            margin: 10px 0;
+        }
+
+        button.action-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: opacity 0.3s;
+        }
+
+        button.action-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* TABLAS */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid var(--border-color);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(0,0,0,0.05);
+        }
+
+        /* RESULTADOS */
+        .results {
+            background: rgba(52, 152, 219, 0.1);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            border-left: 5px solid var(--accent);
+        }
+
+        .grid-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .result-card {
+            background: var(--bg-container);
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        /* GRÁFICOS */
+        .canvas-container {
+            text-align: center;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        canvas {
+            background: #fff;
+            border: 1px solid #eee;
+            max-width: 100%;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            nav button {
+                flex: 1 1 40%;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Calculadora de Probabilidad y Estadística</h1>
+</header>
+
+<nav id="main-nav">
+    <button onclick="showSection('descriptiva')" class="active">Estadística Descriptiva</button>
+    <button onclick="showSection('frecuencias')">Tabla de Frecuencias</button>
+    <button onclick="showSection('graficos')">Gráficos</button>
+    <button onclick="showSection('conjuntos')">Conjuntos</button>
+    <button onclick="showSection('probabilidad')">Probabilidad Simple</button>
+    <button onclick="showSection('regla-arbol')">Regla Multiplicativa</button>
+    <button onclick="showSection('combinatoria')">Permutaciones / Combinaciones</button>
+    <button id="theme-toggle" onclick="toggleTheme()">🌙 Modo Oscuro</button>
+</nav>
+
+<div class="container">
+    
+    <!-- 1) ESTADÍSTICA DESCRIPTIVA -->
+    <section id="descriptiva" class="active">
+        <h2>Estadística Descriptiva</h2>
+        <div class="input-group">
+            <label for="input-datos">Ingrese datos separados por comas (mínimo 20):</label>
+            <textarea id="input-datos" rows="4" placeholder="Ej: 10, 20, 15, 30..." oninput="filterNonNumeric(event)"></textarea>
+        </div>
+        <div class="btn-group">
+            <button class="action-btn" onclick="generarAleatorios()">Generar 20 Aleatorios</button>
+            <button class="action-btn" onclick="calcularDescriptiva()">Calcular</button>
+        </div>
+        <div id="res-descriptiva" class="results" style="display:none;">
+            <h3>Resultados</h3>
+            <div class="grid-results">
+                <div class="result-card"><strong>Media:</strong> <span id="val-media">-</span></div>
+                <div class="result-card"><strong>Mediana:</strong> <span id="val-mediana">-</span></div>
+                <div class="result-card"><strong>Moda:</strong> <span id="val-moda">-</span></div>
+                <div class="result-card"><strong>Mínimo:</strong> <span id="val-min">-</span></div>
+                <div class="result-card"><strong>Máximo:</strong> <span id="val-max">-</span></div>
+                <div class="result-card"><strong>Rango:</strong> <span id="val-rango">-</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2) TABLA DE FRECUENCIAS -->
+    <section id="frecuencias">
+        <h2>Tabla de Frecuencias</h2>
+        <p>Utiliza los datos ingresados en la sección de Estadística Descriptiva.</p>
+        <button class="action-btn" onclick="generarTablaFrecuencias()">Generar Tabla</button>
+        <div id="tabla-container"></div>
+    </section>
+
+    <!-- 3) GRÁFICOS -->
+    <section id="graficos">
+        <h2>Gráficos Estadísticos</h2>
+        <div class="btn-group">
+            <button class="action-btn" onclick="dibujarHistograma()">Histograma</button>
+            <button class="action-btn" onclick="dibujarPoligono()">Polígono</button>
+            <button class="action-btn" onclick="dibujarOjiva()">Ojiva</button>
+            <button class="action-btn" onclick="dibujarPareto()">Pareto</button>
+        </div>
+        <div class="canvas-container">
+            <canvas id="canvas-stats" width="800" height="400"></canvas>
+        </div>
+    </section>
+
+    <!-- 4) CONJUNTOS -->
+    <section id="conjuntos">
+        <h2>Operaciones con Conjuntos</h2>
+        <div class="input-group">
+            <label>Conjunto A (separado por comas):</label>
+            <input type="text" id="set-a" placeholder="1, 2, 3, 4" oninput="filterNonNumeric(event)">
+        </div>
+        <div class="input-group">
+            <label>Conjunto B (separado por comas):</label>
+            <input type="text" id="set-b" placeholder="3, 4, 5, 6" oninput="filterNonNumeric(event)">
+        </div>
+        <div class="input-group">
+            <label>Universo U (opcional para complemento):</label>
+            <input type="text" id="set-u" placeholder="1, 2, 3, 4, 5, 6, 7, 8" oninput="filterNonNumeric(event)">
+        </div>
+        <div class="btn-group">
+            <button class="action-btn" onclick="operacionConjunto('union')">Unión</button>
+            <button class="action-btn" onclick="operacionConjunto('inter')">Intersección</button>
+            <button class="action-btn" onclick="operacionConjunto('a-b')">A - B</button>
+            <button class="action-btn" onclick="operacionConjunto('b-a')">B - A</button>
+            <button class="action-btn" onclick="operacionConjunto('comp')">Complemento (A')</button>
+        </div>
+        <div id="res-conjuntos" class="results" style="display:none;">
+            <strong>Resultado:</strong> <span id="val-conjunto"></span>
+        </div>
+    </section>
+
+    <!-- 5) PROBABILIDAD SIMPLE -->
+    <section id="probabilidad">
+        <h2>Probabilidad Simple</h2>
+        <div class="input-group">
+            <label>Casos Favorables:</label>
+            <input type="number" id="prob-fav" oninput="filterStrictNumeric(event)">
+        </div>
+        <div class="input-group">
+            <label>Casos Posibles (Totales):</label>
+            <input type="number" id="prob-tot" oninput="filterStrictNumeric(event)">
+        </div>
+        <button class="action-btn" onclick="calcularProbabilidad()">Calcular Probabilidad</button>
+        <div id="res-prob" class="results" style="display:none;">
+            <strong>Decimal:</strong> <span id="prob-dec"></span><br>
+            <strong>Porcentaje:</strong> <span id="prob-pct"></span>
+        </div>
+    </section>
+
+    <!-- 6) REGLA MULTIPLICATIVA Y ÁRBOL -->
+    <section id="regla-arbol">
+        <h2>Regla Multiplicativa y Diagrama de Árbol</h2>
+        <div class="input-group">
+            <label>P(A):</label>
+            <input type="number" id="pa" step="0.01" min="0" max="1" value="0.5" oninput="filterStrictNumeric(event)">
+        </div>
+        <div class="input-group">
+            <label>P(B|A) - Prob. de B dado A:</label>
+            <input type="number" id="pba" step="0.01" min="0" max="1" value="0.5" oninput="filterStrictNumeric(event)">
+        </div>
+        <button class="action-btn" onclick="calcularReglaMultiplicativa()">Calcular P(A ∩ B) y Ver Árbol</button>
+        <div id="res-multi" class="results" style="display:none;">
+            <strong>P(A ∩ B) = P(A) * P(B|A) = </strong> <span id="val-interseccion"></span>
+        </div>
+        <div class="canvas-container">
+            <canvas id="canvas-arbol" width="600" height="300"></canvas>
+        </div>
+    </section>
+
+    <!-- 7) COMBINATORIA -->
+    <section id="combinatoria">
+        <h2>Permutaciones y Combinaciones</h2>
+        <div class="input-group">
+            <label>Valor de n (Total de elementos):</label>
+            <input type="number" id="comb-n" oninput="filterStrictNumeric(event)">
+        </div>
+        <div class="input-group">
+            <label>Valor de r (Elementos seleccionados):</label>
+            <input type="number" id="comb-r" oninput="filterStrictNumeric(event)">
+        </div>
+        <button class="action-btn" onclick="calcularCombinatoria()">Calcular</button>
+        <div id="res-comb" class="results" style="display:none;">
+            <strong>Permutaciones (nPr):</strong> <span id="val-npr"></span><br>
+            <strong>Combinaciones (nCr):</strong> <span id="val-ncr"></span>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    /* VARIABLES GLOBALES */
+    let datosGlobales = [];
+
+    /* MODO OSCURO */
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.getElementById('theme-toggle');
+        body.classList.toggle('dark-mode');
+        
+        if (body.classList.contains('dark-mode')) {
+            btn.innerText = '☀️ Modo Claro';
+        } else {
+            btn.innerText = '🌙 Modo Oscuro';
+        }
+    }
+
+    /* FILTRO DE ENTRADA (NO LETRAS) */
+    function filterNonNumeric(event) {
+        const input = event.target;
+        // Permite números, comas, puntos, signos menos y espacios
+        input.value = input.value.replace(/[^0-9,.\- ]/g, '');
+    }
+
+    function filterStrictNumeric(event) {
+        const input = event.target;
+        // Para inputs de tipo número, eliminamos cualquier caracter no numérico (incluyendo 'e')
+        // permitiendo punto decimal y signo menos si es necesario
+        input.value = input.value.replace(/[^0-9.\-]/g, '');
+    }
+
+    /* NAVEGACIÓN SPA */
+    function showSection(id) {
+        const sections = document.querySelectorAll('section');
+        sections.forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+
+        const buttons = document.querySelectorAll('nav button');
+        buttons.forEach(b => b.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    }
+
+    /* ESTADÍSTICA DESCRIPTIVA */
+    function generarAleatorios() {
+        let randoms = [];
+        for (let i = 0; i < 20; i++) {
+            randoms.push(Math.floor(Math.random() * 100) + 1);
+        }
+        document.getElementById('input-datos').value = randoms.join(', ');
+    }
+
+    function calcularDescriptiva() {
+        const input = document.getElementById('input-datos').value;
+        const arr = input.split(',').map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+
+        if (arr.length < 2) {
+            alert("Ingrese al menos 2 datos.");
+            return;
+        }
+
+        datosGlobales = [...arr].sort((a, b) => a - b);
+        
+        // Media
+        const media = datosGlobales.reduce((a, b) => a + b, 0) / datosGlobales.length;
+        
+        // Mediana
+        let mediana;
+        const mid = Math.floor(datosGlobales.length / 2);
+        if (datosGlobales.length % 2 === 0) {
+            mediana = (datosGlobales[mid - 1] + datosGlobales[mid]) / 2;
+        } else {
+            mediana = datosGlobales[mid];
+        }
+
+        // Moda
+        const freqs = {};
+        datosGlobales.forEach(x => freqs[x] = (freqs[x] || 0) + 1);
+        let maxFreq = 0;
+        let modas = [];
+        for (const key in freqs) {
+            if (freqs[key] > maxFreq) {
+                maxFreq = freqs[key];
+                modas = [key];
+            } else if (freqs[key] === maxFreq) {
+                modas.push(key);
+            }
+        }
+        const modaStr = maxFreq > 1 ? modas.join(', ') : "No hay moda";
+
+        const min = datosGlobales[0];
+        const max = datosGlobales[datosGlobales.length - 1];
+        const rango = max - min;
+
+        document.getElementById('val-media').innerText = media.toFixed(2);
+        document.getElementById('val-mediana').innerText = mediana.toFixed(2);
+        document.getElementById('val-moda').innerText = modaStr;
+        document.getElementById('val-min').innerText = min;
+        document.getElementById('val-max').innerText = max;
+        document.getElementById('val-rango').innerText = rango;
+        document.getElementById('res-descriptiva').style.display = 'block';
+    }
+
+    /* TABLA DE FRECUENCIAS */
+    function generarTablaFrecuencias() {
+        if (datosGlobales.length === 0) {
+            alert("Primero calcula la estadística descriptiva para procesar los datos.");
+            return;
+        }
+
+        const freqs = {};
+        datosGlobales.forEach(x => freqs[x] = (freqs[x] || 0) + 1);
+        
+        const uniqueValues = Object.keys(freqs).sort((a, b) => a - b);
+        const total = datosGlobales.length;
+
+        let html = `<table>
+            <thead>
+                <tr>
+                    <th>Valor (x)</th>
+                    <th>fi (Absoluta)</th>
+                    <th>fr (Relativa)</th>
+                    <th>Fi (Acumulada)</th>
+                    <th>Fr (Rel. Acum.)</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+        let fiAcum = 0;
+        uniqueValues.forEach(val => {
+            const fi = freqs[val];
+            fiAcum += fi;
+            const fr = fi / total;
+            const Fr = fiAcum / total;
+
+            html += `<tr>
+                <td>${val}</td>
+                <td>${fi}</td>
+                <td>${fr.toFixed(3)}</td>
+                <td>${fiAcum}</td>
+                <td>${Fr.toFixed(3)}</td>
+            </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        document.getElementById('tabla-container').innerHTML = html;
+    }
+
+    /* GRÁFICOS (CANVAS) */
+    function initCanvas() {
+        const canvas = document.getElementById('canvas-stats');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return { canvas, ctx };
+    }
+
+    function getFrequencyData() {
+        const freqs = {};
+        datosGlobales.forEach(x => freqs[x] = (freqs[x] || 0) + 1);
+        const labels = Object.keys(freqs).sort((a, b) => a - b);
+        const values = labels.map(l => freqs[l]);
+        return { labels, values };
+    }
+
+    function dibujarHistograma() {
+        if (datosGlobales.length === 0) return alert("Ingrese datos primero");
+        const { canvas, ctx } = initCanvas();
+        const { labels, values } = getFrequencyData();
+        const maxVal = Math.max(...values);
+        const padding = 50;
+        const chartWidth = canvas.width - padding * 2;
+        const chartHeight = canvas.height - padding * 2;
+        const barWidth = chartWidth / labels.length;
+
+        ctx.strokeStyle = '#333';
+        ctx.beginPath();
+        ctx.moveTo(padding, padding);
+        ctx.lineTo(padding, canvas.height - padding);
+        ctx.lineTo(canvas.width - padding, canvas.height - padding);
+        ctx.stroke();
+
+        labels.forEach((label, i) => {
+            const h = (values[i] / maxVal) * chartHeight;
+            const x = padding + i * barWidth;
+            const y = canvas.height - padding - h;
+
+            ctx.fillStyle = 'rgba(52, 152, 219, 0.7)';
+            ctx.fillRect(x, y, barWidth - 5, h);
+            ctx.strokeRect(x, y, barWidth - 5, h);
+
+            ctx.fillStyle = '#000';
+            ctx.font = '10px Arial';
+            ctx.fillText(label, x + (barWidth/4), canvas.height - padding + 15);
+            ctx.fillText(values[i], x + (barWidth/4), y - 5);
+        });
+        
+        ctx.fillText("HISTOGRAMA", canvas.width/2 - 40, 30);
+    }
+
+    function dibujarPoligono() {
+        if (datosGlobales.length === 0) return alert("Ingrese datos primero");
+        const { canvas, ctx } = initCanvas();
+        const { labels, values } = getFrequencyData();
+        const maxVal = Math.max(...values);
+        const padding = 50;
+        const chartWidth = canvas.width - padding * 2;
+        const chartHeight = canvas.height - padding * 2;
+        const step = chartWidth / (labels.length - 1 || 1);
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#e67e22';
+        ctx.lineWidth = 2;
+
+        labels.forEach((label, i) => {
+            const h = (values[i] / maxVal) * chartHeight;
+            const x = padding + i * step;
+            const y = canvas.height - padding - h;
+            
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+        });
+        ctx.stroke();
+        ctx.fillText("POLÍGONO DE FRECUENCIAS", canvas.width/2 - 80, 30);
+    }
+
+    function dibujarOjiva() {
+        if (datosGlobales.length === 0) return alert("Ingrese datos primero");
+        const { canvas, ctx } = initCanvas();
+        const { labels, values } = getFrequencyData();
+        let acumulado = 0;
+        const acums = values.map(v => acumulado += v);
+        const maxVal = datosGlobales.length;
+        const padding = 50;
+        const chartWidth = canvas.width - padding * 2;
+        const chartHeight = canvas.height - padding * 2;
+        const step = chartWidth / (labels.length - 1 || 1);
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#27ae60';
+        ctx.lineWidth = 2;
+
+        labels.forEach((label, i) => {
+            const h = (acums[i] / maxVal) * chartHeight;
+            const x = padding + i * step;
+            const y = canvas.height - padding - h;
+            
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+        });
+        ctx.stroke();
+        ctx.fillText("OJIVA (FRECUENCIA ACUMULADA)", canvas.width/2 - 90, 30);
+    }
+
+    function dibujarPareto() {
+        if (datosGlobales.length === 0) return alert("Ingrese datos primero");
+        const { canvas, ctx } = initCanvas();
+        
+        // Datos ordenados de mayor a menor frecuencia
+        const freqs = {};
+        datosGlobales.forEach(x => freqs[x] = (freqs[x] || 0) + 1);
+        const sortedLabels = Object.keys(freqs).sort((a, b) => freqs[b] - freqs[a]);
+        const sortedValues = sortedLabels.map(l => freqs[l]);
+        const total = datosGlobales.length;
+        
+        const padding = 50;
+        const chartWidth = canvas.width - padding * 2;
+        const chartHeight = canvas.height - padding * 2;
+        const barWidth = chartWidth / sortedLabels.length;
+        const maxFreq = sortedValues[0];
+
+        // Ejes
+        ctx.strokeStyle = '#333';
+        ctx.beginPath();
+        ctx.moveTo(padding, padding);
+        ctx.lineTo(padding, canvas.height - padding);
+        ctx.lineTo(canvas.width - padding, canvas.height - padding);
+        ctx.stroke();
+
+        let acum = 0;
+        ctx.beginPath();
+        ctx.strokeStyle = '#c0392b';
+
+        sortedLabels.forEach((label, i) => {
+            // Barras
+            const h = (sortedValues[i] / maxFreq) * chartHeight;
+            const x = padding + i * barWidth;
+            const y = canvas.height - padding - h;
+            ctx.fillStyle = '#34495e';
+            ctx.fillRect(x, y, barWidth - 5, h);
+
+            // Línea de porcentaje acumulado
+            acum += sortedValues[i];
+            const pctY = canvas.height - padding - (acum / total) * chartHeight;
+            const pctX = x + (barWidth / 2);
+            
+            if (i === 0) ctx.moveTo(pctX, pctY);
+            else ctx.lineTo(pctX, pctY);
+        });
+        ctx.stroke();
+        ctx.fillText("DIAGRAMA DE PARETO", canvas.width/2 - 60, 30);
+    }
+
+    /* CONJUNTOS */
+    function operacionConjunto(op) {
+        const getArr = (id) => document.getElementById(id).value.split(',').map(x => x.trim()).filter(x => x !== "");
+        const A = new Set(getArr('set-a'));
+        const B = new Set(getArr('set-b'));
+        const U = new Set(getArr('set-u'));
+        let res;
+
+        switch(op) {
+            case 'union': res = new Set([...A, ...B]); break;
+            case 'inter': res = new Set([...A].filter(x => B.has(x))); break;
+            case 'a-b': res = new Set([...A].filter(x => !B.has(x))); break;
+            case 'b-a': res = new Set([...B].filter(x => !A.has(x))); break;
+            case 'comp': res = new Set([...U].filter(x => !A.has(x))); break;
+        }
+
+        document.getElementById('val-conjunto').innerText = "{" + Array.from(res).join(', ') + "}";
+        document.getElementById('res-conjuntos').style.display = 'block';
+    }
+
+    /* PROBABILIDAD SIMPLE */
+    function calcularProbabilidad() {
+        const fav = parseFloat(document.getElementById('prob-fav').value);
+        const tot = parseFloat(document.getElementById('prob-tot').value);
+        if (tot === 0 || isNaN(fav) || isNaN(tot)) return alert("Valores inválidos");
+        
+        const prob = fav / tot;
+        document.getElementById('prob-dec').innerText = prob.toFixed(4);
+        document.getElementById('prob-pct').innerText = (prob * 100).toFixed(2) + "%";
+        document.getElementById('res-prob').style.display = 'block';
+    }
+
+    /* REGLA MULTIPLICATIVA Y ÁRBOL */
+    function calcularReglaMultiplicativa() {
+        const pa = parseFloat(document.getElementById('pa').value);
+        const pba = parseFloat(document.getElementById('pba').value);
+        const inter = pa * pba;
+
+        document.getElementById('val-interseccion').innerText = inter.toFixed(4);
+        document.getElementById('res-multi').style.display = 'block';
+
+        // Dibujar árbol simple
+        const canvas = document.getElementById('canvas-arbol');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0,0, canvas.width, canvas.height);
+        
+        const startX = 50, startY = 150;
+        
+        function drawBranch(x1, y1, x2, y2, label, prob) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.fillText(label, x2 + 5, y2 + 5);
+            ctx.fillText(prob, (x1+x2)/2, (y1+y2)/2 - 5);
+        }
+
+        ctx.font = "14px Arial";
+        // Rama A
+        drawBranch(startX, startY, 200, 80, "A", pa);
+        // Rama B dado A
+        drawBranch(200, 80, 400, 50, "B", pba);
+        drawBranch(200, 80, 400, 110, "B'", (1-pba).toFixed(2));
+        
+        // Rama A' (Complemento)
+        drawBranch(startX, startY, 200, 220, "A'", (1-pa).toFixed(2));
+        ctx.fillText("Intersección P(A ∩ B) = " + inter.toFixed(2), 420, 50);
+    }
+
+    /* COMBINATORIA */
+    function factorial(n) {
+        if (n < 0) return 0;
+        if (n === 0 || n === 1) return 1;
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+    }
+
+    function calcularCombinatoria() {
+        const n = parseInt(document.getElementById('comb-n').value);
+        const r = parseInt(document.getElementById('comb-r').value);
+
+        if (isNaN(n) || isNaN(r) || n < r) {
+            alert("Asegúrese de que n >= r y que sean números válidos.");
+            return;
+        }
+
+        // Permutaciones P(n,r) = n! / (n-r)!
+        const npr = factorial(n) / factorial(n - r);
+        // Combinaciones C(n,r) = n! / (r! * (n-r)!)
+        const ncr = factorial(n) / (factorial(r) * factorial(n - r));
+
+        document.getElementById('val-npr').innerText = npr.toLocaleString();
+        document.getElementById('val-ncr').innerText = ncr.toLocaleString();
+        document.getElementById('res-comb').style.display = 'block';
+    }
+
+</script>
+
+</body>
+</html>
